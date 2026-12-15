@@ -8,7 +8,7 @@ from policysim import prompts
 def persona_json(ids):
     return json.dumps([{"id": i, "name": f"角色{i}", "background": "b", "interests": "i", "values": "v",
                         "red_lines": "r", "persuadability": 3, "knowledge": "k", "speaking_style": "s",
-                        "notes": ""} for i in ids], ensure_ascii=False)
+                        "group": "旁觀者", "self_interest": "x", "prejudice": "y", "notes": ""} for i in ids], ensure_ascii=False)
 
 
 def persona_id(messages):
@@ -46,7 +46,7 @@ def make_responder(ids=("a", "b", "c"), overrides=None):
         if m:
             return f"R{m.group(1)}-{pid}"
         if prompts.TAG_SUMMARY in t:
-            return "## 各方立場摘要\nx\n## 衝突點\nx\n## 被忽略或聲音最小的族群\nx\n## 修正方向\nx"
+            return "## 各方立場摘要\nx\n## 衝突點\nx\n## 被忽略或聲音最小的族群\nx\n## 旁觀者的反應\nx\n## 修正方向\nx"
         raise AssertionError(f"unexpected prompt: {t[:80]}")
 
     return responder

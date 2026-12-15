@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import asdict, dataclass, fields, replace
+from dataclasses import MISSING, asdict, dataclass, fields, replace
 from pathlib import Path
 
 import yaml
@@ -15,8 +15,22 @@ REVIEW_CHECKLIST = """\
   3. 是否漏掉受影響的族群？（例如依處方服藥者、職業駕駛、偏鄉居民）
   4. 說服門檻（persuadability 1–5）是否合理？
   5. 紅線與核心利益是否具體、和這份法案有關？
+  6. 一般人與旁觀者是否有具體的自身利益與成見？有沒有被寫成道德模範？
+  7. 旁觀者是否真的和這件事無關（不是換個說法的利害關係人）？SOUL 有沒有直接寫死他支持或反對？
 可以直接修改、刪除或新增 souls/ 裡的 .md 檔（新增時 id 需為英文小寫與連字號）。
 """
+
+GROUP_STAKEHOLDER = "利害關係人"
+GROUP_AFFECTED = "受影響的一般人"
+GROUP_BYSTANDER = "旁觀者"
+GROUPS = (GROUP_STAKEHOLDER, GROUP_AFFECTED, GROUP_BYSTANDER)
+
+
+def group_counts(k: int) -> tuple[int, int, int]:
+    """k 個角色分成（利害關係人, 受影響的一般人, 旁觀者），一般人與旁觀者各約三成。"""
+    ordinary = int(k * 0.3 + 0.5)
+    return k - 2 * ordinary, ordinary, ordinary
+
 
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
 
@@ -32,6 +46,9 @@ class Persona:
     persuadability: int
     knowledge: str
     speaking_style: str
+    group: str = ""          # GROUPS 之一；舊 SOUL 沒有這欄時為空字串
+    self_interest: str = ""  # 他自己的利益（口語）
+    prejudice: str = ""      # 他真實的成見（口語）
     notes: str = ""
 
     def to_markdown(self) -> str:
@@ -47,7 +64,8 @@ class Persona:
         data = yaml.safe_load(m.group(1)) or {}
         if not isinstance(data, dict):
             raise ValueError("SOUL frontmatter 必須是鍵值對")
-        required = [f.name for f in fields(cls) if f.name != "notes"]
+        required = [f.name for f in fields(cls) if f.default is MISSING]
+        optional = [f.name for f in fields(cls) if f.default is not MISSING and f.name != "notes"]
         missing = [name for name in required if name not in data]
         if missing:
             raise ValueError(f"SOUL 缺少欄位：{', '.join(missing)}")
@@ -55,6 +73,9 @@ class Persona:
         if isinstance(p, bool) or not isinstance(p, int) or not 1 <= p <= 5:
             raise ValueError(f"persuadability 必須是 1–5 的整數，收到 {p!r}")
         values = {name: data[name] if name == "persuadability" else str(data[name]) for name in required}
+        values.update({name: str(data.get(name) or "") for name in optional})
+        if values["group"] and values["group"] not in GROUPS:
+            raise ValueError(f"group 必須是 {'、'.join(GROUPS)} 之一，收到 {values['group']!r}")
         return cls(**values, notes=m.group(2).strip())
 
 

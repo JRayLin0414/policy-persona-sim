@@ -6,12 +6,12 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from . import prompts
-from .persona import Persona, dedupe_ids, slugify_id
+from .persona import GROUPS, Persona, dedupe_ids, slugify_id
 from .rules import SPEECH_LIMIT, Vote, VoteParseError, check_speech, parse_vote, truncate_speech
 from .transcript import Transcript
 
 _PERSONA_FIELDS = ["id", "name", "background", "interests", "values", "red_lines", "persuadability",
-                   "knowledge", "speaking_style"]
+                   "knowledge", "speaking_style", "group", "self_interest", "prejudice"]
 
 
 @dataclass
@@ -48,6 +48,8 @@ def _parse_personas(text: str, k: int) -> list[Persona]:
         if not 1 <= pers <= 5:
             raise ValueError("persuadability 必須是 1–5 的整數")
         values = {f: str(d[f]) for f in _PERSONA_FIELDS if f != "persuadability"}
+        if values["group"] not in GROUPS:
+            raise ValueError(f"group 必須是 {'、'.join(GROUPS)} 之一，收到 {values['group']!r}")
         values["id"] = slugify_id(values["id"])
         personas.append(Persona(**values, persuadability=pers, notes=str(d.get("notes") or "")))
     return dedupe_ids(personas)

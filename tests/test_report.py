@@ -9,7 +9,7 @@ from policysim.simulation import SimResult
 from policysim.transcript import Transcript
 
 RX_SPEECH = "我每天吃安眠藥，快篩如果偽陽性，我會被當成毒駕，這對病人不公平"
-SUMMARY = "## 各方立場摘要\n甲\n## 衝突點\n乙\n## 被忽略或聲音最小的族群\n丙\n## 修正方向\n丁"
+SUMMARY = "## 各方立場摘要\n甲\n## 衝突點\n乙\n## 被忽略或聲音最小的族群\n丙\n## 旁觀者的反應\n戊\n## 修正方向\n丁"
 
 
 def _result():

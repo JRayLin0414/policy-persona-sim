@@ -6,14 +6,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import prompts
-from .persona import Persona
-from .rules import (VoteStats, check_citation, is_contradiction, sycophancy_warning, vote_stats)
+from .persona import GROUP_BYSTANDER, Persona
+from .rules import (Citation, VoteStats, check_citation, is_contradiction, sycophancy_warning, vote_stats)
 from .simulation import SimResult, format_history
 from .transcript import Transcript
 
-DISCLAIMER = "本報告由 AI 模擬產生，不代表真實民意，僅供參考；決定權在承辦人。"
+DISCLAIMER = ("本報告由 AI 模擬產生，不代表真實民意，僅供參考；決定權在承辦人。"
+              "角色的成見是為了模擬真實輿論，不代表本工具認同這些成見。")
 AMENDMENT_NOTICE = "> AI 產生，僅供參考，決定權在承辦人。"
-REQUIRED_SUMMARY_SECTIONS = ["## 各方立場摘要", "## 衝突點", "## 被忽略或聲音最小的族群", "## 修正方向"]
+REQUIRED_SUMMARY_SECTIONS = ["## 各方立場摘要", "## 衝突點", "## 被忽略或聲音最小的族群", "## 旁觀者的反應",
+                             "## 修正方向"]
 _FLAG_LABELS = {"invalid": "無效票", "truncated": "發言超過 500 字被截斷"}
 
 
@@ -25,6 +27,7 @@ class PersonaOutcome:
     delta: int | None
     citation_issue: str | None
     contradiction: bool
+    citation: Citation | None = None
 
 
 @dataclass
@@ -68,7 +71,8 @@ def analyze(result: SimResult) -> Analysis:
                 issue = "引用的角色不存在"
             elif cited == p.id:
                 issue = "引用自己"
-        outcomes.append(PersonaOutcome(p, s0, sf, delta, issue, is_contradiction(p, delta)))
+        outcomes.append(PersonaOutcome(p, s0, sf, delta, issue, is_contradiction(p, delta),
+                                       vf.changed_because if vf else None))
     stats0 = vote_stats([o.score0 for o in outcomes if o.score0 is not None])
     stats_f = vote_stats([o.score_final for o in outcomes if o.score_final is not None])
     return Analysis(outcomes, stats0, stats_f, sycophancy_warning(stats0.std, stats_f.std), list(result.flags))
@@ -144,6 +148,22 @@ def summarize(client, transcript: Transcript, bill: str, result: SimResult,
     return md, missing
 
 
+def _bystander_table(analysis: Analysis) -> list[str]:
+    names = {o.persona.id: o.persona.name for o in analysis.outcomes}
+    rows = [o for o in analysis.outcomes if o.persona.group == GROUP_BYSTANDER]
+    if not rows:
+        return []
+    out = ["", "## 旁觀者投票", "", "和這份法案沒有直接利害關係的人，討論前後的立場與打動他們的論點。", "",
+           "| 角色 | 第 0 次 | 最終 | 變化 | 說服者 | 論點 |", "|---|---|---|---|---|---|"]
+    for o in rows:
+        c = o.citation if o.delta else None
+        who = f"{c.persuader_id}（{names.get(c.persuader_id, '?')}）" if c else "—"
+        out.append(f"| {o.persona.id}（{o.persona.name}） | {'—' if o.score0 is None else o.score0} | "
+                   f"{'—' if o.score_final is None else o.score_final} | "
+                   f"{'無法計算' if o.delta is None else f'{o.delta:+d}'} | {who} | {c.argument if c else '—'} |")
+    return out
+
+
 def render_report(*, bill_title: str, meta: dict, analysis: Analysis, summary_md: str,
                   summary_missing: list[str]) -> str:
     out = [f"# 政策多角色模擬報告：{bill_title}", ""]
@@ -165,6 +185,7 @@ def render_report(*, bill_title: str, meta: dict, analysis: Analysis, summary_md
         out.append(f"| {o.persona.id}（{o.persona.name}） | {o.persona.persuadability} | "
                    f"{'—' if o.score0 is None else o.score0} | {'—' if o.score_final is None else o.score_final} | "
                    f"{delta} | {note} |")
+    out += _bystander_table(analysis)
     body = summary_md.strip() + "\n"
     body = body.replace("## 修正方向\n", f"## 修正方向\n\n{AMENDMENT_NOTICE}\n", 1)
     out += ["", body, "## 限制聲明", "", DISCLAIMER,
