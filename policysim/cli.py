@@ -18,7 +18,7 @@ from .report import analyze, render_report, summarize, write_votes_csv
 from .simulation import generate_personas, run_simulation
 from .transcript import Transcript
 
-K_RANGE = (1, 12)
+K_RANGE = (1, 20)
 R_RANGE = (1, 5)
 DEFAULT_K = 6
 DEFAULT_R = 2

@@ -61,7 +61,7 @@ def test_edited_roster_updates_k_actual(tmp_path):
     assert len((run / "votes.csv").read_text(encoding="utf-8-sig").strip().splitlines()) == 3
 
 
-@pytest.mark.parametrize("args", [["-k", "13"], ["-k", "0"], ["-R", "6"], ["-R", "0"]])
+@pytest.mark.parametrize("args", [["-k", "21"], ["-k", "0"], ["-R", "6"], ["-R", "0"]])
 def test_range_errors(tmp_path, args):
     assert main(["run", BILL, *args, "--yes", "--out", str(tmp_path)], client=FakeClient(make_responder())) == 2
 
@@ -135,3 +135,15 @@ def test_run_with_existing_souls(tmp_path):
     assert main(["run", BILL, "-R", "1", "--souls", str(souls), "--out", str(tmp_path / "b")], client=fake) == 0
     assert len(fake.calls) == (1 + 3) * 3 + 1
     assert _meta(_run_dir(tmp_path / "b"))["souls_review"] == "使用既有 SOUL（--souls）"
+
+
+def test_k_20_allowed(tmp_path):
+    ids = [f"p{i}" for i in range(20)]
+    assert main(["run", BILL, "-k", "20", "-R", "1", "--yes", "--out", str(tmp_path)],
+                client=FakeClient(make_responder(ids=ids))) == 0
+
+
+def test_k_20_allowed(tmp_path):
+    ids = [f"p{i}" for i in range(20)]
+    assert main(["run", BILL, "-k", "20", "-R", "1", "--yes", "--out", str(tmp_path)],
+                client=FakeClient(make_responder(ids=ids))) == 0

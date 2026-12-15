@@ -119,3 +119,13 @@ def test_every_prompt_requires_traditional_chinese(tmp_path):
     run_simulation(fake, t, BILL, generate_personas(fake, t, BILL, k=3), R=1)
     for c in fake.calls:
         assert "繁體中文" in c[0]["content"]
+
+
+def test_persona_prompt_asks_for_ordinary_people():
+    text = prompts.persona_generation(BILL, 20)[1]["content"]
+    assert "一般民眾" in text and "至少 10 位" in text
+
+
+def test_persona_prompt_asks_for_ordinary_people():
+    text = prompts.persona_generation(BILL, 20)[1]["content"]
+    assert "一般民眾" in text and "至少 10 位" in text
