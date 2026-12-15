@@ -17,7 +17,9 @@ from docx.shared import Cm, Pt
 HERE = Path(__file__).parent
 SRC = HERE / "構想書.md"
 OUT = HERE / "構想書.docx"
-FONT = "微軟正黑體"
+FONT = "標楷體"
+BODY_PT = 12     # 內文
+HEADING_PT = 14  # 小標題（一、二…與其下的子標題）
 
 
 def set_font(run, size=None, bold=None):
@@ -48,7 +50,9 @@ def style_doc(doc):
         st = doc.styles[name]
         st.font.name = FONT
         st.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT)
-    doc.styles["Normal"].font.size = Pt(11)
+    doc.styles["Normal"].font.size = Pt(BODY_PT)
+    for name in ["Heading 1", "Heading 2", "Heading 3"]:
+        doc.styles[name].font.size = Pt(HEADING_PT)
     for sec in doc.sections:
         sec.left_margin = sec.right_margin = Cm(2.2)
 
@@ -61,7 +65,7 @@ def add_table(doc, rows):
     for i, row in enumerate(cells):
         for j, text in enumerate(row[:len(cells[0])]):
             par = table.cell(i, j).paragraphs[0]
-            add_inline(par, text.replace("<br/>", "\n"), size=10)
+            add_inline(par, text.replace("<br/>", "\n"), size=BODY_PT)
             if i == 0:
                 for r in par.runs:
                     r.bold = True
