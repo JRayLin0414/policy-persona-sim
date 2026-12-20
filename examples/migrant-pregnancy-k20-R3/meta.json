@@ -1,0 +1,15 @@
+{
+  "bill_path": "data/policy_migrant_pregnancy.md",
+  "bill_title": "就業服務法第七十三條條文修正草案",
+  "bill_sha256": "4dd8b164ab742272da2678457bfa51ee7ee55ec00397598703b7630c4ff23c72",
+  "k_requested": 6,
+  "R": 3,
+  "model": "gemma-4-31B-it-oQ4e-mtp",
+  "stage": "done",
+  "gen_try": 0,
+  "souls_review": "使用既有 SOUL（--souls）",
+  "souls_sha256": "e2ed386ff4ac6898cce187cebb350a5874a80418bd69ccfed4db4a69816d9523",
+  "k_actual": 20,
+  "started_at": "2026-12-15T22:16:42",
+  "finished_at": "2026-12-15T23:33:11"
+}
