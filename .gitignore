@@ -9,3 +9,7 @@ runs/
 SDG期末專題說明.pdf
 .env
 ~$*
+
+# 構想書含個人資料，不上傳
+proposal/構想書.*
+docs/superpowers/

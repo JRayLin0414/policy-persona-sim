@@ -1,6 +1,6 @@
 """附和現象測試：用同一組 SOUL 分別跑 R=1 與 R=3，比較討論前後的分歧度。
 
-用法：uv run python poc/compare_rounds.py <souls_dir> <bill> [--rounds 1 3]
+用法：uv run python src/scripts/compare_rounds.py <souls_dir> <bill> [--rounds 1 3]
 """
 from __future__ import annotations
 

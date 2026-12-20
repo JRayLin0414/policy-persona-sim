@@ -1,6 +1,6 @@
 """一致性測試：同一組 SOUL，每個角色重複做 n 次「第 0 次投票」，看分數與理由是否穩定。
 
-用法：uv run python poc/consistency.py <souls_dir> <bill> [--n 5]
+用法：uv run python src/scripts/consistency.py <souls_dir> <bill> [--n 5]
 """
 from __future__ import annotations
 

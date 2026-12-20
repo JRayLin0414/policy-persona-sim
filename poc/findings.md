@@ -38,7 +38,7 @@
 
 ## 3. 一致性與降低門檻
 
-**第 0 次投票重複 5 次**（原門檻的 SOUL）：`uv run python poc/consistency.py <souls> data/policy_migrant_pregnancy.md --n 5`（原始資料：[results/consistency.csv](results/consistency.csv)、[results/consistency.md](results/consistency.md)）
+**第 0 次投票重複 5 次**（原門檻的 SOUL）：`uv run python src/scripts/consistency.py <souls> data/policy_migrant_pregnancy.md --n 5`（原始資料：[results/consistency.csv](results/consistency.csv)、[results/consistency.md](results/consistency.md)）
 
 - 20 個角色中有 **19 個 5 次都投一樣的分數**，唯一有變動的是 `replacement-worker`：4, 5, 4, 4, 4。
 - 100 次投票 0 次格式錯誤。

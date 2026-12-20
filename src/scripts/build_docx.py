@@ -1,7 +1,7 @@
 """把 proposal/構想書.md 轉成 Word（.docx）。
 
 支援：# / ## / ### 標題、段落、- 清單、1. 編號清單、| 表格 |、> 引言、![說明](圖片路徑)、**粗體**、分頁（\\newpage）。
-用法：uv run python proposal/build_docx.py
+用法：uv run python src/scripts/build_docx.py
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[2] / "proposal"
 SRC = HERE / "構想書.md"
 OUT = HERE / "構想書.docx"
 FONT = "標楷體"

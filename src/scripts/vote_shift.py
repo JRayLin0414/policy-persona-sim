@@ -1,6 +1,6 @@
 """畫出每個角色討論前後的分數移動（構想書用圖）。
 
-用法：uv run --with matplotlib python proposal/vote_shift.py
+用法：uv run --with matplotlib python src/scripts/vote_shift.py
 """
 import csv
 from collections import defaultdict
