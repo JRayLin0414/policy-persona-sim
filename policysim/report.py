@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import prompts
 from .persona import GROUP_BYSTANDER, Persona
-from .rules import (Citation, VoteStats, check_citation, is_contradiction, sycophancy_warning, vote_stats)
+from .rules import (SPEECH_LIMIT, Citation, VoteStats, check_citation, is_contradiction, sycophancy_warning, vote_stats)
 from .simulation import SimResult, format_history
 from .transcript import Transcript
 
@@ -16,7 +16,7 @@ DISCLAIMER = ("本報告由 AI 模擬產生，不代表真實民意，僅供參�
 AMENDMENT_NOTICE = "> AI 產生，僅供參考，決定權在承辦人。"
 REQUIRED_SUMMARY_SECTIONS = ["## 各方立場摘要", "## 衝突點", "## 被忽略或聲音最小的族群", "## 旁觀者的反應",
                              "## 修正方向"]
-_FLAG_LABELS = {"invalid": "無效票", "truncated": "發言超過 500 字被截斷"}
+_FLAG_LABELS = {"invalid": "無效票", "truncated": f"發言超過 {SPEECH_LIMIT} 字被截斷"}
 
 
 @dataclass

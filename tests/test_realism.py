@@ -67,3 +67,13 @@ def test_report_lists_bystanders_and_who_moved_them():
 def test_disclaimer_and_checklist_mention_prejudice():
     assert "成見" in DISCLAIMER
     assert "旁觀者" in REVIEW_CHECKLIST and "道德模範" in REVIEW_CHECKLIST
+
+
+def test_final_vote_prompt_states_openness_by_persuadability():
+    from policysim.rules import Vote
+    easy = prompts.vote("法案", make_persona(persuadability=1), final=True, history="h", own_vote0=Vote(3, "r"))
+    hard = prompts.vote("法案", make_persona(persuadability=5), final=True, history="h", own_vote0=Vote(3, "r"))
+    e, h = easy[1]["content"], hard[1]["content"]
+    assert "很容易被說動" in e and "非常固執" in h
+    assert "調整 1 分也算" in e
+    assert "只有在真的被說服時" not in e

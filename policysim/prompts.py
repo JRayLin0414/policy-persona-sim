@@ -21,6 +21,14 @@ REALISM_RULE = (
     "也不要用「雖然……但我們都應該尊重……」這種方式收尾。"
     "只有當別人的論點碰到你自己的利益或生活時，你才可能改變看法；空泛的道德呼籲通常打動不了你。")
 
+OPENNESS = {
+    1: "你很容易被說動，聽到有道理的論點就願意改變看法。",
+    2: "你算是容易被說動的人，好的論點會讓你調整立場。",
+    3: "你的立場普通，有說服力的論點會讓你調整。",
+    4: "你比較固執，但碰到你自身利益或親身經驗的論點，還是會調整。",
+    5: "你非常固執，只有非常有力、直接打中你的論點才會讓你動搖。",
+}
+
 LANG_RULE = "所有輸出一律使用繁體中文與台灣用語，不得出現簡體字。"
 
 _SCALE = "1 = 強烈反對、2 = 反對、3 = 中立、4 = 支持、5 = 強烈支持（對整份法案）"
@@ -82,7 +90,9 @@ def vote(bill: str, persona, *, final: bool, history: str | None, own_vote0) -> 
                 f"你在討論前的投票是 {own_vote0.score} 分，理由：「{own_vote0.reason}」。\n" if own_vote0 else
                 f"{TAG_FINAL}\n{_bill_block(bill)}\n你在討論前沒有有效投票。\n")
         body += (f"以下是完整的討論紀錄：\n{history}\n\n"
-                 "討論結束了。請以你的身分重新投票；只有在真的被說服時才改變分數，不必附和別人。\n"
+                 "討論結束了。請以你的身分重新投票。" + OPENNESS[persona.persuadability] +
+                 "如果討論中有人說中了你在意的事，或讓你看到原本沒想到的後果，就應該調整分數，調整 1 分也算；"
+                 "不必為了附和別人而改，也不必為了面子硬撐。\n"
                  f"分數：{_SCALE}。\n"
                  '只輸出 JSON：{"score": 整數1到5, "reason": "一句話理由", '
                  '"changed_because": null 或 {"persuader_id": "說服你的那位角色的 id", "argument": "他的哪個論點"}}\n'
@@ -92,7 +102,7 @@ def vote(bill: str, persona, *, final: bool, history: str | None, own_vote0) -> 
 
 
 def _speech_rules() -> str:
-    return ("規則：用你的口吻說話，500 字以內；不要說出你投了幾分；可以用 id 指名回應其他人。"
+    return ("規則：用你的口吻說話，500 字左右；不要說出你投了幾分；可以用 id 指名回應其他人。"
             "只輸出你要說的話。")
 
 

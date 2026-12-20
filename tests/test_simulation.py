@@ -52,17 +52,17 @@ def test_other_votes_never_shown(tmp_path):
 
 
 def test_overlong_speech_retried_then_truncated(tmp_path):
-    fake = FakeClient(make_responder(overrides={(prompts.TAG_OPENING, "a"): lambda m: "字" * 600}))
+    fake = FakeClient(make_responder(overrides={(prompts.TAG_OPENING, "a"): lambda m: "字" * 900}))
     t = _t(tmp_path)
     ps = generate_personas(fake, t, BILL, k=3)
     res = run_simulation(fake, t, BILL, ps, R=1)
     assert len([c for c in fake.calls if prompts.TAG_OPENING in c[1]["content"] and "id: a\n" in c[0]["content"]]) == 3
-    assert res.openings["a"] == "字" * 500
+    assert res.openings["a"] == "字" * 750
     assert ("open:a", "truncated") in res.flags
 
 
 def test_retry_attempts_all_recorded(tmp_path):
-    fake = FakeClient(make_responder(overrides={(prompts.TAG_OPENING, "a"): lambda m: "字" * 600}))
+    fake = FakeClient(make_responder(overrides={(prompts.TAG_OPENING, "a"): lambda m: "字" * 900}))
     t = _t(tmp_path)
     run_simulation(fake, t, BILL, generate_personas(fake, t, BILL, k=3), R=1)
     rows = [json.loads(l) for l in (tmp_path / "t.jsonl").read_text(encoding="utf-8").splitlines()]

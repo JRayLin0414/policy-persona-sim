@@ -64,5 +64,12 @@ def test_no_json():
 
 
 def test_speech_limit():
-    assert check_speech("字" * 500) and not check_speech("字" * 501)
-    assert truncate_speech("字" * 600) == "字" * 500
+    assert check_speech("字" * 750) and not check_speech("字" * 751)
+    assert truncate_speech("字" * 900) == "字" * 750
+
+
+def test_speech_target_in_prompt():
+    from helpers import make_persona
+    from policysim import prompts
+    text = prompts.opening("法案", make_persona(), None)[1]["content"]
+    assert "500 字左右" in text and "750" not in text

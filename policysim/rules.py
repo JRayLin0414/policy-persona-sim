@@ -6,7 +6,8 @@ import statistics
 import unicodedata
 from dataclasses import dataclass
 
-SPEECH_LIMIT = 500
+SPEECH_TARGET = 500  # 提示詞要求的長度
+SPEECH_LIMIT = 750   # 系統硬上限：超過才要求重寫，仍超過就截斷
 
 
 @dataclass(frozen=True)

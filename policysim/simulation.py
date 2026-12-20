@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from . import prompts
 from .persona import GROUPS, Persona, dedupe_ids, slugify_id
-from .rules import SPEECH_LIMIT, Vote, VoteParseError, check_speech, parse_vote, truncate_speech
+from .rules import SPEECH_TARGET, Vote, VoteParseError, check_speech, parse_vote, truncate_speech
 from .transcript import Transcript
 
 _PERSONA_FIELDS = ["id", "name", "background", "interests", "values", "red_lines", "persuadability",
@@ -100,7 +100,7 @@ def _speech_step(client, transcript, key, messages) -> tuple[str, list[str]]:
     def validate(out: str) -> str | None:
         if check_speech(out):
             return None
-        return f"發言超過 {SPEECH_LIMIT} 字（目前 {len(out.strip())} 字），請縮短。"
+        return f"發言太長（目前 {len(out.strip())} 字），請縮短到 {SPEECH_TARGET} 字左右。"
 
     done = transcript.done(key)
     if done is None:
