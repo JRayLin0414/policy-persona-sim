@@ -124,8 +124,28 @@ def build(src=SRC, out=OUT):
         elif line.strip():
             add_inline(doc.add_paragraph(), line.strip())
         i += 1
+    _force_font(doc)
     doc.save(out)
     return out
+
+
+def _force_font(doc) -> None:
+    """每個文字片段都明確設成 FONT（程式碼片段除外），避免 Word 用預設字型顯示中文。"""
+    def fix(par):
+        for r in par.runs:
+            if r.font.name == "Consolas":
+                continue
+            r.font.name = FONT
+            rf = r._element.get_or_add_rPr().get_or_add_rFonts()
+            for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+                rf.set(qn(attr), FONT)
+    for par in doc.paragraphs:
+        fix(par)
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for par in cell.paragraphs:
+                    fix(par)
 
 
 if __name__ == "__main__":

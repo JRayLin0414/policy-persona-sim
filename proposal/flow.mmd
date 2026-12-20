@@ -1,3 +1,4 @@
+%%{init: {"flowchart": {"wrappingWidth": 500}}}%%
 flowchart TB
   subgraph S1["① 準備"]
     direction LR
@@ -5,7 +6,7 @@ flowchart TB
   end
   subgraph S2["② 模擬"]
     direction LR
-    D["AI：第 0 次投票<br/>（各自獨立）"] --> E["AI：開場發言"] --> F["AI：討論 R 回合<br/>同時發言 ≤ 500 字"] --> G["AI：最終投票<br/>改票須說明被誰說服"]
+    D["AI：第 0 次投票<br/>（各自獨立）"] --> E["AI：開場發言"] --> F["AI：討論 R 回合<br/>同時發言、看得到所有紀錄"] --> G["AI：最終投票<br/>改票須說明被誰說服"]
   end
   subgraph S3["③ 分析與決策"]
     direction LR
